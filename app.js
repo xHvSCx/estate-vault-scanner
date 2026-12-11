@@ -10,7 +10,7 @@ By the twin signets of the Patriarch and Matriarch, the Brass Ledger is hereby u
 
 All holdings in the Bamboo Singh Chauhan Reserve, and the Gold Circle Archives pass jointly to you.
 
-Witnessed and entered into the Private Ledger this day. You may proceed to the Digital Ledger on the laptop use the password GOLDCIRCLE.`;
+Witnessed and entered into the Private Ledger this day. You may proceed to the Digital Ledger on the laptop and use the password GOLDCIRCLE.`;
 
 // Dual Scanner Profile Definitions (4-Finger Signet Ciphers — Thumb Excluded)
 const PROFILES = {
