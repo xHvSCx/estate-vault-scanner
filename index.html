@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#12100E">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>HOUSE OF CHAUHAN &amp; CO. // Estate Vault Signet Verifier</title>
+
+  <!-- Old-Money Serif & Engraved Ledger Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Client-side CV & OCR (MediaPipe Hands + Tesseract.js v5) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" crossorigin="anonymous"></script>
+  <script defer src="app.js"></script>
+</head>
+<body class="state-boot">
+  <div id="app-shell">
+    <!-- Subtle Banknote Guilloché & Brass Ocular Vignette -->
+    <div class="guilloche-backdrop" aria-hidden="true"></div>
+    <div class="ocular-vignette" aria-hidden="true"></div>
+
+    <!-- =========================================================
+         SCREEN 1: VAULT ANTECHAMBER / CALIBRATION
+         ========================================================= -->
+    <section id="screen-boot" class="screen active" aria-label="Estate Vault Calibration">
+      <div class="boot-frame">
+        <header class="ledger-header">
+          <div class="vault-seal-badge">
+            <span class="brass-stud"></span>
+            <span>PRIVATE BANK &amp; TRUST // EST. 1884</span>
+          </div>
+          <div class="vault-charter-tag">VAULT NO. VII</div>
+        </header>
+
+        <div class="boot-hero">
+          <div class="crest-emblem" aria-hidden="true">
+            <svg viewBox="0 0 120 120" class="boot-crest-svg">
+              <circle cx="60" cy="60" r="54" class="crest-ring-outer" />
+              <circle cx="60" cy="60" r="46" class="crest-ring-inner" />
+              <path d="M60 8 L64 18 L56 18 Z M60 112 L64 102 L56 102 Z M8 60 L18 56 L18 64 Z M112 60 L102 56 L102 64 Z" class="crest-cardinals" />
+              <!-- 4-Finger Aristocratic Signet Hand Emblem (Thumb passive) -->
+              <path d="M47 82 L47 58 C47 55 51 55 51 58 L51 43 C51 40 55 40 55 43 L55 37 C55 34 60 34 60 37 L60 41 C60 38 65 38 65 41 L65 48 C65 45 69 45 69 48 L69 70 C69 78 64 84 57 84 L51 84 C48 84 47 83 47 82 Z" class="crest-hand-glyph" />
+              <circle cx="53" cy="39" r="1.8" class="crest-dot" />
+              <circle cx="57.5" cy="33" r="1.8" class="crest-dot" />
+              <circle cx="62.5" cy="37" r="1.8" class="crest-dot" />
+              <circle cx="67" cy="44" r="1.8" class="crest-dot" />
+            </svg>
+          </div>
+          <h1 class="boot-title">ESTATE VAULT<br>SIGNET VERIFIER</h1>
+          <p class="boot-subtitle">DUAL-HEIR LINEAGE &amp; FOUR-FINGER CIPHER AUTHENTICATION</p>
+        </div>
+
+        <!-- Vault Inscription Clue Plaque -->
+        <div class="clue-plaque" aria-label="Vault Cipher Clue">
+          <div class="section-label">INSCRIPTION (4,4)</div>
+          <blockquote class="clue-verse">
+            Your fate&rsquo;s not on palms, ink the bits to unfold,<br>
+            The whole of the world on fingertips you hold.<br>
+            You need no warnings of the legends yet untold,<br>
+            Heed my call, sleeper cell, lo and behold:<br>
+            Through fear hollowed out<br>
+            and a woe without an end,<br>
+            Where the Roman one meets<br>
+            a doe turning back at the bend.
+          </blockquote>
+        </div>
+
+        <!-- Dual Heir Ledger Cards -->
+        <div class="protocol-grid" aria-label="Heir Profiles">
+          <div class="protocol-card" data-profile="titan">
+            <div class="protocol-top">
+              <span class="protocol-id">SCANNER A // MASSIVE CREST (85%)</span>
+              <span id="boot-status-titan" class="protocol-lock is-locked">SEALED</span>
+            </div>
+            <div class="protocol-name">HEIR 01: LORD / PATRIARCH</div>
+            <div class="protocol-meta">FOUR-FINGER SIGNET CIPHER (EXCL. THUMB)</div>
+          </div>
+
+          <div class="protocol-card" data-profile="nova">
+            <div class="protocol-top">
+              <span class="protocol-id">SCANNER B // TINY LOUPE (40%)</span>
+              <span id="boot-status-nova" class="protocol-lock is-locked">SEALED</span>
+            </div>
+            <div class="protocol-name">HEIR 02: LADY / MATRIARCH</div>
+            <div class="protocol-meta">FOUR-FINGER SIGNET CIPHER (EXCL. THUMB)</div>
+          </div>
+        </div>
+
+        <!-- Vault Lens Diagnostic Line -->
+        <div id="boot-diagnostics" class="boot-diagnostics">
+          <span id="boot-diag-text">VAULT OCULAR LENS &amp; INSCRIPTION READER ON STANDBY</span>
+        </div>
+
+        <button type="button" id="btn-init-scanner" class="primary-cta">
+          <span class="cta-ornament">&diams;</span>
+          <span class="cta-text">INITIALIZE SCANNER</span>
+          <span class="cta-ornament">&diams;</span>
+        </button>
+
+        <footer class="boot-footer">
+          <span>BRASS OCULAR OPTIC // REAR PRIORITY</span>
+          <span>PRIVATE LEDGER PROTOCOL</span>
+        </footer>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 2: ACTIVE VAULT OCULAR SCANNER VIEW
+         ========================================================= -->
+    <section id="screen-scanner" class="screen" aria-label="Active Estate Vault Ocular Lens">
+      <!-- Live Camera Feed -->
+      <video id="camera-video" autoplay playsinline muted></video>
+      <!-- 4-Finger Landmark & Signet Reticle Canvas -->
+      <canvas id="overlay-canvas"></canvas>
+
+      <!-- Fine-Line Art Deco / Banknote Guilloché Grid -->
+      <div class="scanner-guilloche-layer" aria-hidden="true"></div>
+      <!-- Antique Brass & Mahogany Ocular Lens Bezel -->
+      <div class="brass-ocular-bezel" aria-hidden="true"></div>
+
+      <!-- Top HUD Header -->
+      <header class="hud-top">
+        <div class="hud-identity">
+          <div id="hud-scanner-label" class="hud-scanner-label">SCANNER A // MASSIVE CREST</div>
+          <div id="hud-subject-title" class="hud-subject-title">HEIR 01: LORD / PATRIARCH</div>
+        </div>
+
+        <div class="hud-controls">
+          <button type="button" id="btn-flip-camera" class="hud-icon-btn" title="Switch Ocular Lens" aria-label="Switch Camera">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M20 7h-3l-2-2H9L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2Z"/>
+              <path d="M9.5 13.5a3 3 0 0 1 5-1.5M14.5 13.5a3 3 0 0 1-5 1.5"/>
+            </svg>
+          </button>
+          <button type="button" id="btn-mute-audio" class="hud-icon-btn" title="Toggle Clockwork Audio" aria-label="Toggle Audio">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M11 5 6 9H2v6h4l5 4V5Z"/>
+              <path id="audio-wave-icon" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/>
+            </svg>
+          </button>
+          <!-- Subtle corner filigree escutcheon icon (hidden triple-tap manual override) -->
+          <button type="button" id="hud-override-node" class="hud-icon-btn hud-node-btn" title="Escutcheon Seal" aria-label="Escutcheon Seal">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M12 2 L20 6 V12 C20 17 16.5 20.5 12 22 C7.5 20.5 4 17 4 12 V6 L12 2 Z"/>
+              <circle cx="12" cy="11.5" r="2.5"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Profile Target Overlay Stage -->
+      <main class="scanner-stage">
+        <!-- Gold-Leaf Filigree Corner Brackets -->
+        <div class="stage-brackets" aria-hidden="true">
+          <svg class="filigree filigree-tl" viewBox="0 0 48 48"><path d="M4 44 V14 C4 8 8 4 14 4 H44 M4 24 C10 24 14 20 14 14 M24 4 C24 10 20 14 14 14 M8 8 L16 16" /></svg>
+          <svg class="filigree filigree-tr" viewBox="0 0 48 48"><path d="M4 44 V14 C4 8 8 4 14 4 H44 M4 24 C10 24 14 20 14 14 M24 4 C24 10 20 14 14 14 M8 8 L16 16" /></svg>
+          <svg class="filigree filigree-bl" viewBox="0 0 48 48"><path d="M4 44 V14 C4 8 8 4 14 4 H44 M4 24 C10 24 14 20 14 14 M24 4 C24 10 20 14 14 14 M8 8 L16 16" /></svg>
+          <svg class="filigree filigree-br" viewBox="0 0 48 48"><path d="M4 44 V14 C4 8 8 4 14 4 H44 M4 24 C10 24 14 20 14 14 M24 4 C24 10 20 14 14 14 M8 8 L16 16" /></svg>
+        </div>
+
+        <!-- Smooth Golden Light Sweep Across Hand Outline -->
+        <div id="gold-sweep" class="gold-sweep" aria-hidden="true">
+          <div class="gold-beam"></div>
+        </div>
+
+        <!-- Dynamic SVG Hand Silhouette Overlay (scale-titan vs scale-nova) -->
+        <div id="hand-reticle-wrap" class="hand-reticle-wrap scale-titan">
+          <!-- Art Deco / Watchmaker Telemetry Rings -->
+          <svg id="reticle-rings-svg" class="reticle-rings-svg" viewBox="0 0 400 480" aria-hidden="true">
+            <circle cx="200" cy="245" r="192" class="reticle-ring outer-ring" />
+            <circle cx="200" cy="245" r="176" class="reticle-ring filigree-ring" />
+            <circle cx="200" cy="245" r="146" class="reticle-ring inner-ring" />
+            <line x1="200" y1="16" x2="200" y2="52" class="crosshair-tick" />
+            <line x1="200" y1="438" x2="200" y2="474" class="crosshair-tick" />
+            <line x1="8" y1="245" x2="44" y2="245" class="crosshair-tick" />
+            <line x1="356" y1="245" x2="392" y2="245" class="crosshair-tick" />
+          </svg>
+
+          <!-- Open Hand Silhouette: Passive Thumb + 4 Highlighted Signet Finger Zones -->
+          <svg id="hand-silhouette-svg" class="hand-silhouette-svg" viewBox="0 0 400 480" aria-label="Four-Finger Crest Alignment">
+            <defs>
+              <filter id="gold-glow" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="2.5" result="blur"/>
+                <feMerge>
+                  <feMergeNode in="blur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+            </defs>
+
+            <!-- Passive Thumb Contour (Drawn quietly for hand posture reference, NOT scanned) -->
+            <path class="thumb-passive-path"
+              d="M 116 334
+                 C 102 318 82 292 64 265
+                 C 50 245 40 228 48 214
+                 C 56 202 74 208 86 222
+                 L 118 262" />
+
+            <!-- Active Four-Finger & Palm Crest Outline -->
+            <path id="hand-outline-path" class="hand-outline-path" filter="url(#gold-glow)"
+              d="M 118 422
+                 L 116 334
+                 M 118 262
+                 L 124 140
+                 C 125 118 148 118 150 140
+                 L 154 228
+                 L 172 90
+                 C 174 66 200 66 202 90
+                 L 204 220
+                 L 228 100
+                 C 231 76 256 78 256 102
+                 L 248 228
+                 L 284 148
+                 C 292 128 316 136 308 158
+                 L 272 266
+                 C 278 298 274 334 258 366
+                 L 246 422
+                 Z" />
+
+            <!-- Subtle Engraved Palm Crest Filigree -->
+            <path class="palm-crest-filigree"
+              d="M 140 296 Q 190 278 244 296 M 144 336 Q 190 356 242 336 M 190 252 L 190 386" />
+            <circle cx="190" cy="316" r="24" class="palm-crest-seal" />
+
+            <!-- ONLY 4 Fingertip Target Zones (Index=0, Middle=1, Ring=2, Pinky=3) -->
+            <!-- Zone 0: Index -->
+            <g class="finger-zone" data-finger-index="0" transform="translate(137, 134)">
+              <circle r="22" class="zone-ring" />
+              <circle r="14" class="zone-core" />
+              <path d="M -25 -14 L -25 -25 L -14 -25 M 14 -25 L 25 -25 L 25 -14 M -25 14 L -25 25 L -14 25 M 14 25 L 25 25 L 25 14" class="zone-brackets" />
+              <text y="4" class="zone-char" id="svg-zone-char-0">&bull;</text>
+              <text y="-32" class="zone-label">I</text>
+            </g>
+
+            <!-- Zone 1: Middle -->
+            <g class="finger-zone" data-finger-index="1" transform="translate(187, 84)">
+              <circle r="22" class="zone-ring" />
+              <circle r="14" class="zone-core" />
+              <path d="M -25 -14 L -25 -25 L -14 -25 M 14 -25 L 25 -25 L 25 -14 M -25 14 L -25 25 L -14 25 M 14 25 L 25 25 L 25 14" class="zone-brackets" />
+              <text y="4" class="zone-char" id="svg-zone-char-1">&bull;</text>
+              <text y="-32" class="zone-label">II</text>
+            </g>
+
+            <!-- Zone 2: Ring -->
+            <g class="finger-zone" data-finger-index="2" transform="translate(242, 96)">
+              <circle r="22" class="zone-ring" />
+              <circle r="14" class="zone-core" />
+              <path d="M -25 -14 L -25 -25 L -14 -25 M 14 -25 L 25 -25 L 25 -14 M -25 14 L -25 25 L -14 25 M 14 25 L 25 25 L 25 14" class="zone-brackets" />
+              <text y="4" class="zone-char" id="svg-zone-char-2">&bull;</text>
+              <text y="-32" class="zone-label">III</text>
+            </g>
+
+            <!-- Zone 3: Pinky -->
+            <g class="finger-zone" data-finger-index="3" transform="translate(296, 150)">
+              <circle r="22" class="zone-ring" />
+              <circle r="14" class="zone-core" />
+              <path d="M -25 -14 L -25 -25 L -14 -25 M 14 -25 L 25 -25 L 25 -14 M -25 14 L -25 25 L -14 25 M 14 25 L 25 25 L 25 14" class="zone-brackets" />
+              <text y="4" class="zone-char" id="svg-zone-char-3">&bull;</text>
+              <text y="-32" class="zone-label">IV</text>
+            </g>
+          </svg>
+        </div>
+      </main>
+
+      <!-- Bottom Engraved Ledger Telemetry Panel -->
+      <footer class="hud-telemetry" aria-live="polite">
+        <div class="telemetry-row">
+          <div class="telemetry-cell">
+            <span class="tel-key">LINEAGE ALIGNMENT:</span>
+            <span id="tel-alignment" class="tel-val is-searching">[AWAITING HAND]</span>
+          </div>
+          <div class="telemetry-cell telemetry-right">
+            <span class="tel-key">STATUS:</span>
+            <span id="tel-scan-state" class="tel-val">SCANNING / ANALYZING</span>
+          </div>
+        </div>
+
+        <div class="ocr-bar">
+          <span class="tel-key">SIGNET CIPHER (4 DIGITS):</span>
+          <div id="tel-ocr-readout" class="ocr-slots" aria-label="Signet Cipher Readout">
+            <span class="ocr-slot" data-slot="0">_</span>
+            <span class="ocr-slot" data-slot="1">_</span>
+            <span class="ocr-slot" data-slot="2">_</span>
+            <span class="ocr-slot" data-slot="3">_</span>
+          </div>
+        </div>
+
+        <div class="status-banner" id="tel-status-banner">
+          <span id="tel-status-msg">PLACE FOUR FINGERS WITHIN THE GILDED CREST</span>
+          <span id="tel-engine-tag" class="engine-tag">OPTIC READY</span>
+        </div>
+
+        <div class="hud-subbar">
+          <span id="tel-target-hint">FOUR FINGERS ONLY (THUMB EXCLUDED)</span>
+          <button type="button" id="btn-abort-scan" class="abort-link">WITHDRAW</button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 3: TRANSITION INTERSTITIAL
+         ========================================================= -->
+    <section id="screen-transition" class="screen" aria-label="First Heir Authenticated">
+      <div class="interstitial-card">
+        <div class="verified-badge">FIRST VAULT TUMBLER DISENGAGED (1 / 2)</div>
+
+        <div class="check-emblem" aria-hidden="true">
+          <svg viewBox="0 0 100 100" width="84" height="84">
+            <circle cx="50" cy="50" r="44" class="check-ring" />
+            <circle cx="50" cy="50" r="37" class="check-ring-inner" />
+            <path d="M31 52 L44 65 L71 36" class="check-path" />
+          </svg>
+        </div>
+
+        <h2 id="transition-headline" class="transition-headline">
+          HEIR 01 AUTHENTICATED &mdash;<br>AWAITING HEIR 02
+        </h2>
+
+        <div id="transition-telemetry" class="transition-telemetry">
+          <span>SIGNET CONFIRMED: <strong id="transition-cipher">F-R-W-O</strong></span>
+          <span>NEXT CLAIMANT: <strong id="transition-next-name">HEIR 02: LADY / MATRIARCH (TINY LOUPE)</strong></span>
+        </div>
+
+        <button type="button" id="btn-launch-second" class="primary-cta">
+          <span class="cta-ornament">&diams;</span>
+          <span id="btn-launch-second-text" class="cta-text">SUMMON HEIR 02 SCANNER</span>
+          <span class="cta-ornament">&diams;</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SCREEN 4: FINAL BEQUEST / WILL SCREEN (PARCHMENT & WAX SEAL)
+         ========================================================= -->
+    <section id="screen-unlocked" class="screen" aria-label="Last Will and Testament">
+      <div class="parchment-document">
+        <div class="parchment-inner-border">
+          <div class="document-header">
+            <span>ESTATE OF HOUSE CHAUHAN &amp; TRUST</span>
+            <span>FOLIO NO. VII</span>
+          </div>
+
+          <h2 class="unlocked-title"> &mdash;<br>VAULT UNSEALED</h2>
+
+          <div class="dual-verified-pills">
+            <span class="pill">HEIR 01 [F-R-W-O] &check;</span>
+            <span class="pill">HEIR 02 [I-E-O-D] &check;</span>
+          </div>
+
+          <div class="bequest-divider" aria-hidden="true">
+            <span></span><em>&sect;</em><span></span>
+          </div>
+
+          <div class="bequest-body">
+            <p id="final-mission-text" class="bequest-text"></p>
+          </div>
+
+          <!-- Crimson Embossed Wax Seal Emblem at Bottom -->
+          <div class="wax-seal-footer">
+            <div class="wax-seal-emblem" aria-hidden="true">
+              <svg viewBox="0 0 130 130" width="106" height="106" class="wax-seal-svg">
+                <!-- Organic irregular wax puddle silhouette -->
+                <path class="wax-puddle"
+                  d="M 65 8
+                     C 80 7 92 15 103 23
+                     C 114 31 122 43 121 57
+                     C 120 71 123 84 114 96
+                     C 106 108 93 116 79 119
+                     C 65 122 50 120 37 113
+                     C 24 106 13 96 10 81
+                     C 7 67 10 51 16 38
+                     C 23 24 35 16 49 11
+                     C 54 9 59 8 65 8 Z" />
+                <circle cx="65" cy="64" r="42" class="wax-rim" />
+                <circle cx="65" cy="64" r="35" class="wax-inner-rim" />
+                <!-- Embossed Estate Monogram / Crown -->
+                <path d="M46 53 L52 43 L65 51 L78 43 L84 53 Z" class="wax-crown" />
+                <text x="65" y="79" class="wax-monogram">V&amp;C</text>
+              </svg>
+            </div>
+            <div class="seal-caption">SIGNED &amp; SEALED UNDER DUAL SIGNET AUTHORITY</div>
+          </div>
+
+          <button type="button" id="btn-reset-system" class="parchment-reset-btn">
+            RESEAL VAULT &amp; RETURN TO ANTECHAMBER
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>
