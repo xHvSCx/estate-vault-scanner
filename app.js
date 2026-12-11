@@ -24,8 +24,6 @@ const PROFILES = {
     bodyClass: 'profile-titan',
     code: ['F', 'R', 'W', 'O'],
     codeString: 'F-R-W-O',
-    minSpanRatio: 0.34,
-    maxSpanRatio: 1.25,
     reticleColor: '#C5A059',
     accentRgb: '197, 160, 89'
   },
@@ -39,8 +37,6 @@ const PROFILES = {
     bodyClass: 'profile-nova',
     code: ['I', 'E', 'O', 'D'],
     codeString: 'I-E-O-D',
-    minSpanRatio: 0.12,
-    maxSpanRatio: 0.65,
     reticleColor: '#E5C989',
     accentRgb: '229, 201, 137'
   }
@@ -606,7 +602,7 @@ function dist2D(a, b) {
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
 
-function evaluateFourFingerAlignment(landmarks, profile) {
+function evaluateFourFingerAlignment(landmarks) {
   if (!landmarks || landmarks.length < 21) return false;
 
   const wrist = landmarks[0];
@@ -616,33 +612,23 @@ function evaluateFourFingerAlignment(landmarks, profile) {
   for (let i = 0; i < 4; i++) {
     const tip = landmarks[FOUR_FINGERTIP_INDICES[i]];
     const pip = landmarks[FOUR_FINGER_PIP_INDICES[i]];
-    if (dist2D(wrist, tip) > dist2D(wrist, pip) * 1.1) {
+    if (dist2D(wrist, tip) > dist2D(wrist, pip) * 1.05) {
       extendedCount++;
     }
   }
 
   if (extendedCount < 3) return false;
 
-  // Bounding box across wrist & 4-finger span (excluding thumb)
-  const evalPoints = [wrist, landmarks[5], landmarks[9], landmarks[13], landmarks[17]];
-  FOUR_FINGERTIP_INDICES.forEach((idx) => evalPoints.push(landmarks[idx]));
-
-  let minX = 1, maxX = 0, minY = 1, maxY = 0;
-  for (const lm of evalPoints) {
-    if (lm.x < minX) minX = lm.x;
-    if (lm.x > maxX) maxX = lm.x;
-    if (lm.y < minY) minY = lm.y;
-    if (lm.y > maxY) maxY = lm.y;
+  // Allow any hand size in frame; only ensure the 4 fingertips remain inside the viewport
+  let tipsInFrame = 0;
+  for (const idx of FOUR_FINGERTIP_INDICES) {
+    const lm = landmarks[idx];
+    if (lm.x > 0.02 && lm.x < 0.98 && lm.y > 0.02 && lm.y < 0.98) {
+      tipsInFrame++;
+    }
   }
 
-  const centerX = (minX + maxX) * 0.5;
-  const centerY = (minY + maxY) * 0.5;
-  const span = Math.max(maxX - minX, maxY - minY);
-
-  const inCenter = centerX > 0.16 && centerX < 0.84 && centerY > 0.14 && centerY < 0.86;
-  const matchesScale = span >= profile.minSpanRatio && span <= profile.maxSpanRatio;
-
-  return inCenter && matchesScale;
+  return tipsInFrame >= 3;
 }
 
 function onHandsResults(results) {
@@ -652,8 +638,7 @@ function onHandsResults(results) {
   const landmarks = results?.multiHandLandmarks?.[0] || null;
   state.latestLandmarks = landmarks;
 
-  const profile = PROFILES[state.activeProfileId];
-  const aligned = evaluateFourFingerAlignment(landmarks, profile);
+  const aligned = evaluateFourFingerAlignment(landmarks);
   state.handAligned = aligned;
 
   dom.handReticleWrap.classList.toggle('is-detected', aligned);
@@ -670,7 +655,7 @@ function onHandsResults(results) {
     state.lastAlignedState = true;
 
     const now = performance.now();
-    if (state.ocrReady && !state.ocrBusy && now - state.lastOcrTime >= 450) {
+    if (state.ocrReady && !state.ocrBusy && now - state.lastOcrTime >= 350) {
       runFourFingerOcr(landmarks);
     }
   } else {
@@ -697,16 +682,16 @@ function extractEnhancedFingertipPatch(landmarks, fingerSlot) {
   const dip = landmarks[FOUR_FINGER_DIP_INDICES[fingerSlot]];
 
   // Center squarely on the distal fingertip pad
-  const cx = (tip.x * 0.56 + dip.x * 0.44) * vw;
-  const cy = (tip.y * 0.56 + dip.y * 0.44) * vh;
+  const cx = (tip.x * 0.54 + dip.x * 0.46) * vw;
+  const cy = (tip.y * 0.54 + dip.y * 0.46) * vh;
 
   const dxSeg = (tip.x - dip.x) * vw;
   const dySeg = (tip.y - dip.y) * vh;
   const segPx = Math.hypot(dxSeg, dySeg);
   const angle = Math.atan2(dySeg, dxSeg);
 
-  const cropSize = Math.max(32, segPx * 1.18);
-  const halfGrab = Math.round(cropSize * 0.72);
+  const cropSize = Math.max(30, segPx * 1.2);
+  const halfGrab = Math.round(cropSize * 0.85);
   const sx = Math.max(0, Math.floor(cx - halfGrab));
   const sy = Math.max(0, Math.floor(cy - halfGrab));
   const ex = Math.min(vw, Math.ceil(cx + halfGrab));
@@ -716,96 +701,174 @@ function extractEnhancedFingertipPatch(landmarks, fingerSlot) {
 
   const size = 96;
   const half = 48;
-  const padRadius = 29;
-  const scale = 56 / cropSize;
+  const rx = 26;
+  const ry = 28;
+  const scale = 52 / cropSize;
 
-  ocrPatchCtx.fillStyle = '#FFFFFF';
+  // Draw unclipped rotated region across full 96x96 so local background box-blur has real neighbors
+  ocrPatchCtx.fillStyle = '#808080';
   ocrPatchCtx.fillRect(0, 0, size, size);
-
   ocrPatchCtx.save();
-  ocrPatchCtx.beginPath();
-  ocrPatchCtx.arc(half, half, padRadius, 0, Math.PI * 2);
-  ocrPatchCtx.clip();
   ocrPatchCtx.translate(half, half);
   ocrPatchCtx.rotate(-(angle + Math.PI / 2));
   ocrPatchCtx.scale(scale, scale);
   ocrPatchCtx.drawImage(dom.video, sx, sy, sw, sh, sx - cx, sy - cy, sw, sh);
   ocrPatchCtx.restore();
 
-  // Soft anti-aliased grayscale normalization (LSTM-friendly) inside inner pad
   const imgData = ocrPatchCtx.getImageData(0, 0, size, size);
   const data = imgData.data;
-  const hist = new Int32Array(256);
-  let total = 0;
+
+  // 1. Ink-aware luminance (0.4R + 0.6G) + integral image + core skin tone estimate
+  const lumArr = new Uint8Array(size * size);
+  const w1 = size + 1;
+  const sat = new Int32Array(w1 * w1);
+  const coreHist = new Int32Array(256);
+  let coreTotal = 0;
 
   for (let y = 0; y < size; y++) {
-    const dy = y - half;
+    let rowSum = 0;
     for (let x = 0; x < size; x++) {
-      const dx = x - half;
-      if (dx * dx + dy * dy <= 26 * 26) {
-        const idx = (y * size + x) * 4;
-        const lum = Math.round(0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2]);
-        hist[lum]++;
-        total++;
+      const p = y * size + x;
+      const idx = p * 4;
+      const lum = Math.min(255, Math.max(0, Math.round(0.4 * data[idx] + 0.6 * data[idx + 1])));
+      lumArr[p] = lum;
+      rowSum += lum;
+      sat[(y + 1) * w1 + (x + 1)] = sat[y * w1 + (x + 1)] + rowSum;
+
+      if (Math.abs(x - half) <= 12 && Math.abs(y - half) <= 14) {
+        coreHist[lum]++;
+        coreTotal++;
       }
     }
   }
 
-  let inkLum = 40;
-  let skinLum = 200;
-  if (total > 0) {
-    const p5Target = Math.max(1, Math.floor(total * 0.04));
-    const p85Target = Math.max(1, Math.floor(total * 0.82));
+  let centerSkin = 175;
+  if (coreTotal > 0) {
+    const target = Math.max(1, Math.floor(coreTotal * 0.7));
     let acc = 0;
-    let foundInk = false;
     for (let t = 0; t < 256; t++) {
-      acc += hist[t];
-      if (!foundInk && acc >= p5Target) {
-        inkLum = t;
-        foundInk = true;
-      }
-      if (acc >= p85Target) {
-        skinLum = t;
+      acc += coreHist[t];
+      if (acc >= target) {
+        centerSkin = t;
         break;
       }
     }
   }
 
-  const hasContrast = (skinLum - inkLum) >= 18;
-  const low = inkLum + (skinLum - inkLum) * 0.05;
-  const high = inkLum + (skinLum - inkLum) * 0.68;
-  const span = Math.max(12, high - low);
+  // 2. Local 19x19 background subtraction removes 3D cylinder lighting gradients & dark background edges
+  const boxR = 9;
+  const diffArr = new Float32Array(size * size);
+  const diffHist = new Int32Array(256);
+  let diffTotal = 0;
 
   for (let y = 0; y < size; y++) {
-    const dy = y - half;
+    const y0 = Math.max(0, y - boxR);
+    const y1 = Math.min(size - 1, y + boxR);
+    const dy = (y - half) / ry;
+
     for (let x = 0; x < size; x++) {
-      const dx = x - half;
-      const r = Math.hypot(dx, dy);
-      const idx = (y * size + x) * 4;
+      const dx = (x - half) / rx;
+      const u = Math.hypot(dx, dy);
+      if (u >= 1.0) continue;
 
-      if (!hasContrast || r >= padRadius) {
-        data[idx] = 255;
-        data[idx + 1] = 255;
-        data[idx + 2] = 255;
-        continue;
+      const x0 = Math.max(0, x - boxR);
+      const x1 = Math.min(size - 1, x + boxR);
+      const area = (x1 - x0 + 1) * (y1 - y0 + 1);
+      const sum = sat[(y1 + 1) * w1 + (x1 + 1)] - sat[y0 * w1 + (x1 + 1)] - sat[(y1 + 1) * w1 + x0] + sat[y0 * w1 + x0];
+      const bg = sum / area;
+
+      // Reject dark non-skin background outside the finger contour
+      if (bg < centerSkin * 0.58) continue;
+
+      const p = y * size + x;
+      const diff = Math.max(0, bg - lumArr[p]);
+      diffArr[p] = diff;
+
+      if (u <= 0.9) {
+        const dBin = Math.min(255, Math.round(diff));
+        diffHist[dBin]++;
+        diffTotal++;
       }
-
-      const lum = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
-      let norm = Math.max(0, Math.min(1, (lum - low) / span));
-      // Smooth contrast boost while preserving anti-aliased stroke edges
-      norm = Math.pow(norm, 1.25) * 255;
-
-      // Feather outer 3px rim into pure white to avoid circular edge artifacts
-      if (r > 26) {
-        const blend = (r - 26) / 3;
-        norm = norm * (1 - blend) + 255 * blend;
-      }
-
-      const out = Math.round(norm);
-      data[idx] = out;
-      data[idx + 1] = out;
-      data[idx + 2] = out;
     }
+  }
+
+  let peakDiff = 0;
+  if (diffTotal > 0) {
+    const topTarget = Math.max(5, Math.floor(diffTotal * 0.006));
+    let taken = 0;
+    let dSum = 0;
+    for (let d = 255; d >= 0; d--) {
+      const c = diffHist[d];
+      if (c === 0) continue;
+      const take = Math.min(c, topTarget - taken);
+      dSum += d * take;
+      taken += take;
+      if (taken >= topTarget) break;
+    }
+    if (taken > 0) peakDiff = dSum / taken;
+  }
+
+  const gray = new Uint8Array(size * size);
+  gray.fill(255);
+
+  if (peakDiff >= 11) {
+    const noiseFloor = peakDiff * 0.22;
+    const inkTop = Math.max(noiseFloor + 8, peakDiff * 0.68);
+    const span = inkTop - noiseFloor;
+
+    for (let y = 0; y < size; y++) {
+      const dy = (y - half) / ry;
+      for (let x = 0; x < size; x++) {
+        const dx = (x - half) / rx;
+        const u = Math.hypot(dx, dy);
+        if (u >= 1.0) continue;
+
+        const diff = diffArr[y * size + x];
+        const t = Math.max(0, Math.min(1, (diff - noiseFloor) / span));
+        let norm = Math.pow(1 - t, 1.2) * 255;
+
+        if (u > 0.88) {
+          const blend = (u - 0.88) / 0.12;
+          norm = norm * (1 - blend) + 255 * blend;
+        }
+        gray[y * size + x] = Math.round(norm);
+      }
+    }
+  }
+
+  // 3. Subtle 3x3 dark-stroke reinforcement to bridge hairline gaps in ballpoint letters (e.g. D/O)
+  for (let y = 1; y < size - 1; y++) {
+    for (let x = 1; x < size - 1; x++) {
+      const p = y * size + x;
+      let val = gray[p];
+      if (val < 190) {
+        const minN = Math.min(
+          gray[p - 1],
+          gray[p + 1],
+          gray[p - size],
+          gray[p + size]
+        );
+        val = Math.round(minN * 0.38 + val * 0.62);
+      }
+      const idx = p * 4;
+      data[idx] = val;
+      data[idx + 1] = val;
+      data[idx + 2] = val;
+      data[idx + 3] = 255;
+    }
+  }
+  // Clear outer 1px border cleanly to white
+  for (let i = 0; i < size; i++) {
+    const top = i * 4;
+    const bot = ((size - 1) * size + i) * 4;
+    const left = (i * size) * 4;
+    const right = (i * size + size - 1) * 4;
+    [top, bot, left, right].forEach((idx) => {
+      data[idx] = 255;
+      data[idx + 1] = 255;
+      data[idx + 2] = 255;
+      data[idx + 3] = 255;
+    });
   }
 
   ocrPatchCtx.putImageData(imgData, 0, 0);
@@ -834,7 +897,7 @@ async function runFourFingerOcr(landmarks) {
 
     const canonLockedBefore = state.lockedCanonical.filter(Boolean).length;
     const ltrLockedBefore = state.lockedLtr.filter(Boolean).length;
-    const preferLtr = ltrLockedBefore >= 2 && canonLockedBefore === 0;
+    const preferLtr = ltrLockedBefore >= canonLockedBefore;
 
     for (let fingerIdx = 0; fingerIdx < 4; fingerIdx++) {
       if (!state.scanActive || state.accessGrantedLock || !state.handAligned) {
@@ -872,7 +935,7 @@ async function runFourFingerOcr(landmarks) {
 
     const canonLockedNow = state.lockedCanonical.filter(Boolean).length;
     const ltrLockedNow = state.lockedLtr.filter(Boolean).length;
-    const useLtrDisplay = ltrLockedNow >= 2 && canonLockedNow === 0;
+    const useLtrDisplay = ltrLockedNow >= canonLockedNow;
 
     const displayChars = useLtrDisplay
       ? [0, 1, 2, 3].map((slot) => state.lockedLtr[slot] || state.liveCharsByFinger[fingerOrder[slot]] || '')
@@ -974,13 +1037,13 @@ function drawFourFingerOverlay() {
   const fingerOrder = getScreenFingerOrder(state.latestLandmarks);
   const canonCount = state.lockedCanonical.filter(Boolean).length;
   const ltrCount = state.lockedLtr.filter(Boolean).length;
-  const preferLtr = ltrCount >= 2 && canonCount === 0;
+  const preferLtr = ltrCount >= canonCount;
 
   FOUR_FINGERTIP_INDICES.forEach((tipIdx, idx) => {
     const tipPt = pts[tipIdx];
     const dipPt = pts[FOUR_FINGER_DIP_INDICES[idx]];
-    const cx = tipPt.x * 0.56 + dipPt.x * 0.44;
-    const cy = tipPt.y * 0.56 + dipPt.y * 0.44;
+    const cx = tipPt.x * 0.54 + dipPt.x * 0.46;
+    const cy = tipPt.y * 0.54 + dipPt.y * 0.46;
     const segLen = Math.hypot(tipPt.x - dipPt.x, tipPt.y - dipPt.y);
 
     const ltrSlot = fingerOrder.indexOf(idx);
